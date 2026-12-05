@@ -69,6 +69,13 @@
     .place-row{border:1px solid #e4eae6;border-radius:12px;padding:13px 16px;display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap}
     .place-row small{color:#74868b}
     .notice{background:#fcf8ed;color:#8b7236;border:1px solid #f0e2b7;padding:13px 16px;border-radius:11px;font-size:13px;margin-bottom:18px}
+    .ai-panel{border:1px solid #cddfd5;background:linear-gradient(115deg,#f1f9f4,#fff);border-radius:14px;padding:18px;margin-bottom:18px}
+    .ai-panel h3{margin:0;font-size:18px;color:#234b3a}
+    .ai-panel p{color:#5d786d;font-size:13px;line-height:1.6;margin:6px 0 12px}
+    .ai-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+    .ai-status{font-size:12px;color:#617b70;margin-top:10px}
+    .ai-result{padding:11px 13px;background:#e3f5e9;color:#235a3d;border-radius:10px;font-size:13px;margin-top:10px;display:none}
+    .ai-panel button:disabled{opacity:.55;cursor:not-allowed}
     #toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#1a4231;color:#fff;border-radius:10px;padding:11px 17px;box-shadow:0 9px 26px #0002;max-width:90vw;display:none;z-index:10}
     .footer-note{font-size:12px;color:#89979b;margin-top:18px}
     @media(max-width:760px){.shell{display:block}aside{padding:16px 18px;gap:13px}.logo{font-size:20px}.subbrand,.aside-note{display:none}nav{display:flex;overflow:auto}nav button{white-space:nowrap;padding:9px 12px;font-size:13px}main{padding:26px 16px 45px}.stats{gap:8px}.stat{padding:13px}.stat strong{font-size:24px}.section{padding:16px}.form-grid{grid-template-columns:1fr}}
@@ -100,19 +107,27 @@
         <div id="filters" class="filters" aria-label="依分類篩選"></div>
       </div>
       <div id="cards" class="list" aria-live="polite"></div>
-      <div class="footer-note">提示：新增時可以貼上 Instagram Reel 連結；若沒有可讀取的影片資料，請自行補充店名或推薦內容。</div>
+      <div class="footer-note">提示：請保留影片介紹文字，Gemini 啟用後可分析你提供的文字；單靠連結無法讀取影片內容。</div>
     </div>
     <div id="view-add" class="view">
       <div class="eyebrow">SAVE YOUR NEXT DESTINATION</div><h1 id="form-title">新增 Reels 收藏</h1>
       <p class="lead">先保存網址，再補上目的地與分類。下一次規劃行程就找得到。</p>
-      <div class="notice">目前沒有接通 LLM 或 Instagram 影片解析。分類建議只是依輸入文字做關鍵字比對，並非 AI 理解影片。</div>
+      <div class="notice">Gemini 可在雲端後端啟用後，根據你提供的文字建議分類；無論是否啟用，都無法單靠網址取得 Instagram 影片內容。</div>
       <form id="entry-form" class="section">
+        <div class="ai-panel">
+          <h3>✦ Gemini AI 智慧整理</h3>
+          <p>貼上影片說明、字幕或推薦重點，就能由 Gemini 建議分類與地點；未接通後端時仍可手動收藏。</p>
+          <div class="ai-row"><button id="ai-classify" type="button" class="btn primary" disabled>✦ 使用 Gemini 整理文字</button><div id="ai-turnstile" style="display:none" aria-label="真人驗證"></div></div>
+          <div id="ai-status" class="ai-status" role="status" aria-live="polite">正在確認 AI 後端狀態…</div>
+          <div id="ai-result" class="ai-result" role="status"></div>
+        </div>
         <div class="form-grid">
           <div class="field full"><label for="url">Instagram Reels 網址 <em>*</em></label><input id="url" class="input" type="url" required placeholder="https://www.instagram.com/reel/…"><div class="hint">接受 instagram.com 的 Reel、貼文或 TV 網址；不會擅自下載影片。</div></div>
           <div class="field full"><label for="title">收藏標題 <em>*</em></label><input id="title" class="input" required maxlength="120" placeholder="例如：大阪難波必吃拉麵店"></div>
           <div class="field"><label for="category">分類</label><select id="category"><option value="restaurant">美食 / 餐廳</option><option value="sight">景點</option><option value="shopping">購物 / 小物</option><option value="stay">住宿</option><option value="other">其他</option></select></div>
           <div class="field"><label for="city">城市 / 地區</label><input id="city" class="input" maxlength="80" placeholder="例如：大阪、京都、東京"></div>
           <div class="field full"><label for="place">店名或景點名稱</label><input id="place" class="input" maxlength="120" placeholder="例如：道頓堀某某拉麵"></div>
+          <div class="field full"><label for="description">影片文字說明或字幕（選填）</label><textarea id="description" maxlength="2500" placeholder="把 Reels 介紹內容、字幕或店家資料貼在這裡。AI 只會根據這些文字分析。"></textarea></div>
           <div class="field full"><label for="notes">備註 / 推薦重點</label><textarea id="notes" placeholder="例如：影片推薦的餐點、地址、想買的商品…"></textarea></div>
           <div class="field full"><div id="suggestion" class="suggestion"></div><button id="suggest" type="button" class="btn small">✧ 根據文字建議分類（非 AI）</button></div>
         </div>
@@ -151,7 +166,7 @@
     el("foodcount").textContent=entries.filter(function(x){return x.category==="restaurant";}).length;
     renderFilters();
     var q=el("search").value.trim().toLowerCase();
-    var rows=entries.filter(function(x){return (activeFilter==="all"||x.category===activeFilter)&&[x.title,x.city,x.place,x.notes].some(function(v){return String(v||"").toLowerCase().includes(q);});}).sort(function(a,b){return new Date(b.createdAt)-new Date(a.createdAt);});
+    var rows=entries.filter(function(x){return (activeFilter==="all"||x.category===activeFilter)&&[x.title,x.city,x.place,x.description,x.notes].some(function(v){return String(v||"").toLowerCase().includes(q);});}).sort(function(a,b){return new Date(b.createdAt)-new Date(a.createdAt);});
     if(!rows.length){el("cards").innerHTML='<div class="empty" style="grid-column:1/-1"><div class="emoji">🧳</div><h3>'+(entries.length?"找不到符合條件的收藏":"旅程靈感，從第一支 Reels 開始")+'</h3><p>'+(entries.length?"換個關鍵字或分類試試。":"貼上喜歡的 Reels 網址，建立自己的日本旅遊清單。")+'</p><button class="btn primary" data-view="add">＋ 新增第一筆收藏</button></div>';return;}
     el("cards").innerHTML=rows.map(function(x){
       var loc=[x.city,x.place].filter(Boolean).join(" · ")||"尚未標記地點",map=mapLink(x);
@@ -167,7 +182,7 @@
   document.addEventListener("click",function(e){
     var nav=e.target.closest("[data-view]");if(nav){e.preventDefault();if(nav.dataset.view==="add"&&!editId)resetForm();if(nav.dataset.view!=="add")resetForm();show(nav.dataset.view);return;}
     var f=e.target.closest("[data-filter]");if(f){activeFilter=f.dataset.filter;render();return;}
-    var edit=e.target.closest("[data-edit]");if(edit){var item=entries.find(function(x){return x.id===edit.dataset.edit;});if(!item)return;editId=item.id;["url","title","category","city","place","notes"].forEach(function(k){el(k).value=item[k]||"";});el("form-title").textContent="編輯收藏";el("save").textContent="儲存修改";show("add");return;}
+    var edit=e.target.closest("[data-edit]");if(edit){var item=entries.find(function(x){return x.id===edit.dataset.edit;});if(!item)return;editId=item.id;["url","title","category","city","place","description","notes"].forEach(function(k){el(k).value=item[k]||"";});el("form-title").textContent="編輯收藏";el("save").textContent="儲存修改";show("add");return;}
     var del=e.target.closest("[data-delete]");if(del){var item2=entries.find(function(x){return x.id===del.dataset.delete;});if(item2&&confirm("確定刪除「"+item2.title+"」？")){var old=entries;entries=entries.filter(function(x){return x.id!==del.dataset.delete;});if(!store())entries=old;render();}}
   });
   el("entry-form").addEventListener("submit",function(e){
@@ -175,7 +190,7 @@
     var other=entries.find(function(x){return x.url===url&&x.id!==editId;});if(other){toast("這支 Reels 已收藏過了");return;}
     var title=el("title").value.trim();if(!title){toast("請填寫收藏標題");return;}
     var now=new Date().toISOString(),old=entries.slice();
-    var item={id:editId||uuid(),url:url,title:title,category:el("category").value,city:el("city").value.trim(),place:el("place").value.trim(),notes:el("notes").value.trim(),createdAt:now,updatedAt:now};
+    var item={id:editId||uuid(),url:url,title:title,category:el("category").value,city:el("city").value.trim(),place:el("place").value.trim(),description:el("description").value.trim().slice(0,2500),notes:el("notes").value.trim(),createdAt:now,updatedAt:now};
     if(editId){var i=entries.findIndex(function(x){return x.id===editId;});if(i===-1)return;item.createdAt=entries[i].createdAt;entries[i]=item;}else entries.push(item);
     if(!store()){entries=old;return;}resetForm();activeFilter="all";el("search").value="";show("library");toast("收藏已儲存在這台裝置");
   });
@@ -196,7 +211,7 @@
   el("import-file").addEventListener("change",async function(e){
     var file=e.target.files[0];if(!file)return;if(file.size>2000000){toast("備份檔太大，請使用小於 2MB 的 JSON");this.value="";return;}
     try{var data=JSON.parse(await file.text()),arr=Array.isArray(data)?data:data.entries;if(!Array.isArray(arr))throw Error("資料格式不正確");
-      var valid=arr.slice(0,3000).map(function(x){if(!x||typeof x!=="object")return null;var url=canonical(String(x.url||""));if(!url||typeof x.title!=="string")return null;return {id:uuid(),url:url,title:x.title.slice(0,120),category:cats[x.category]?x.category:"other",city:String(x.city||"").slice(0,80),place:String(x.place||"").slice(0,120),notes:String(x.notes||"").slice(0,3000),createdAt:x.createdAt||new Date().toISOString(),updatedAt:x.updatedAt||new Date().toISOString()};}).filter(Boolean);
+      var valid=arr.slice(0,3000).map(function(x){if(!x||typeof x!=="object")return null;var url=canonical(String(x.url||""));if(!url||typeof x.title!=="string")return null;return {id:uuid(),url:url,title:x.title.slice(0,120),category:cats[x.category]?x.category:"other",city:String(x.city||"").slice(0,80),place:String(x.place||"").slice(0,120),description:String(x.description||"").slice(0,2500),notes:String(x.notes||"").slice(0,3000),createdAt:x.createdAt||new Date().toISOString(),updatedAt:x.updatedAt||new Date().toISOString()};}).filter(Boolean);
       var existing=new Set(entries.map(function(x){return x.url;})),adds=valid.filter(function(x){if(existing.has(x.url))return false;existing.add(x.url);return true;});
       if(!adds.length){toast("沒有可新增的有效收藏");return;}if(!confirm("要匯入 "+adds.length+" 筆收藏嗎？原有資料會保留。"))return;
       var old=entries;entries=entries.concat(adds);if(!store())entries=old;render();toast("已匯入 "+adds.length+" 筆收藏");
@@ -205,5 +220,7 @@
   read();render();renderPlaces();
 })();
 </script>
+<script src="./config.js"></script>
+<script src="./ai-assistant.js"></script>
 </body>
 </html>
