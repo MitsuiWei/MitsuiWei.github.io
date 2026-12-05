@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#111d29">
+  <meta name="description" content="將 Instagram Reels 變成有條理的日本旅遊收藏清單。">
+  <title>旅收 TripShelf｜Reels 旅遊收藏整理</title>
+  <style>
+    :root{font-family:system-ui,-apple-system,"Noto Sans TC","Microsoft JhengHei",sans-serif;color:#1c2b36;background:#f6f7f5;line-height:1.55}
+    *{box-sizing:border-box}
+    body{margin:0}button,input,select,textarea{font:inherit}button{cursor:pointer}
+    a{color:inherit}
+    .shell{display:grid;grid-template-columns:242px minmax(0,1fr);min-height:100vh}
+    aside{background:#142530;color:#e7eff1;padding:30px 20px;display:flex;flex-direction:column;gap:24px}
+    .logo{font-size:23px;font-weight:850;letter-spacing:.3px;display:flex;align-items:center;gap:11px}
+    .logo-icon{background:#b0edcf;color:#123a2e;border-radius:13px;display:grid;place-items:center;width:39px;height:39px;font-size:22px}
+    .subbrand{color:#9bb2b8;font-size:12px;margin-top:7px}
+    nav{display:grid;gap:7px}
+    nav button{border:0;background:transparent;color:#c8dade;text-align:left;border-radius:11px;padding:12px 14px;display:flex;gap:11px;align-items:center}
+    nav button.active{background:#294449;color:#c0f2d8;font-weight:750}
+    .aside-note{margin-top:auto;background:#213944;border:1px solid #35515c;padding:15px;border-radius:14px;color:#bbd2d8;font-size:12px;line-height:1.7}
+    .aside-note strong{display:block;color:#e4f4ec;font-size:13px;margin-bottom:5px}
+    main{padding:36px clamp(18px,4.2vw,68px) 60px;max-width:1500px;width:100%;margin:auto}
+    .eyebrow{font-size:12px;letter-spacing:.17em;color:#4d7e70;font-weight:800;margin:0 0 7px}
+    .heading{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;flex-wrap:wrap}
+    h1{font-size:clamp(29px,3.2vw,42px);line-height:1.18;letter-spacing:-1px;margin:0}
+    .lead{color:#71808a;margin:12px 0 25px;font-size:14px}
+    .btn{border:1px solid #d8e1e3;background:white;color:#21343e;border-radius:11px;padding:10px 15px;font-weight:700;display:inline-flex;gap:8px;justify-content:center;align-items:center;text-decoration:none}
+    .btn:hover{filter:brightness(.965)}
+    .btn.primary{background:#224e3d;color:white;border-color:#224e3d}
+    .btn.danger{color:#9b3636}
+    .btn.small{padding:7px 11px;font-size:12px}
+    .actions{display:flex;gap:9px;flex-wrap:wrap}
+    .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:4px 0 28px}
+    .stat{padding:19px 21px;border:1px solid #e2e8e7;border-radius:15px;background:#fff}
+    .stat small{display:block;color:#829198;font-weight:700}
+    .stat strong{font-size:29px;color:#183c32;letter-spacing:-.5px}
+    .section{background:white;border:1px solid #e3e9e9;border-radius:17px;padding:20px 22px;box-shadow:0 6px 28px #203e3e06;margin-bottom:18px}
+    .tools{display:flex;gap:11px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:15px}
+    .tools input{flex:1;min-width:200px}
+    .input,select,textarea{background:#fafbfa;border:1px solid #d8e1e1;border-radius:11px;padding:11px 12px;width:100%;outline-offset:2px;color:#23343a}
+    .filters{display:flex;gap:7px;flex-wrap:wrap}
+    .filter{background:#f5f7f5;border:1px solid transparent;border-radius:50px;padding:7px 13px;color:#64777d;font-size:12px}
+    .filter.selected{background:#e2f4ea;color:#235d41;border-color:#bde4ce;font-weight:800}
+    .list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+    .item{padding:19px;border:1px solid #e4e9e8;border-radius:15px;background:#fff;min-width:0;display:flex;flex-direction:column;gap:12px}
+    .item-top{display:flex;justify-content:space-between;gap:9px;align-items:center}
+    .tag{background:#eaf5ee;color:#286448;font-weight:750;font-size:11px;border-radius:99px;padding:4px 10px}
+    .date{font-size:11px;color:#8a989c}
+    .item h3{font-size:18px;line-height:1.4;overflow-wrap:anywhere;margin:0}
+    .meta{font-size:12px;color:#64767c;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+    .notes{font-size:13px;color:#6a7d82;margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+    .item-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:auto;padding-top:8px}
+    .empty{text-align:center;background:#fff;border:1px dashed #cadad4;padding:50px 16px;border-radius:16px;color:#76878a}
+    .empty .emoji{font-size:42px}
+    .empty h3{color:#294e43;margin:12px 0 5px}
+    .view{display:none}.view.active{display:block}
+    .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+    .field{display:grid;gap:6px;min-width:0}
+    .field.full{grid-column:1/-1}
+    label{font-weight:750;font-size:13px}
+    label em{font-style:normal;color:#ba4545}
+    .hint{font-size:12px;color:#778c90;margin:3px 0 0}
+    textarea{min-height:110px;resize:vertical}
+    .form-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:17px}
+    .suggestion{padding:10px 12px;border-radius:10px;background:#eff8f2;color:#275940;font-size:13px;display:none}
+    .place-list{display:grid;gap:10px}
+    .place-row{border:1px solid #e4eae6;border-radius:12px;padding:13px 16px;display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap}
+    .place-row small{color:#74868b}
+    .notice{background:#fcf8ed;color:#8b7236;border:1px solid #f0e2b7;padding:13px 16px;border-radius:11px;font-size:13px;margin-bottom:18px}
+    #toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#1a4231;color:#fff;border-radius:10px;padding:11px 17px;box-shadow:0 9px 26px #0002;max-width:90vw;display:none;z-index:10}
+    .footer-note{font-size:12px;color:#89979b;margin-top:18px}
+    @media(max-width:760px){.shell{display:block}aside{padding:16px 18px;gap:13px}.logo{font-size:20px}.subbrand,.aside-note{display:none}nav{display:flex;overflow:auto}nav button{white-space:nowrap;padding:9px 12px;font-size:13px}main{padding:26px 16px 45px}.stats{gap:8px}.stat{padding:13px}.stat strong{font-size:24px}.section{padding:16px}.form-grid{grid-template-columns:1fr}}
+    @media(prefers-reduced-motion:no-preference){button,.btn{transition:filter .15s,background .15s}}
+  </style>
+</head>
+<body>
+<div class="shell">
+  <aside>
+    <div><div class="logo"><span class="logo-icon">✳</span>旅收 TripShelf</div><div class="subbrand">把收藏變成下一趟旅程</div></div>
+    <nav aria-label="主選單">
+      <button class="active" data-view="library">▦ &nbsp; 我的收藏</button>
+      <button data-view="add">＋ &nbsp; 新增 Reels</button>
+      <button data-view="places">⌖ &nbsp; 地點總覽</button>
+    </nav>
+    <div class="aside-note"><strong>第一版・瀏覽器本機模式</strong>資料僅保存在你目前使用的瀏覽器中，不會自動同步到其他裝置。AI 尚未串接，也不會自動讀取 Instagram 影片內容。</div>
+  </aside>
+  <main>
+    <div id="view-library" class="view active">
+      <div class="eyebrow">YOUR TRAVEL INSPIRATION</div>
+      <div class="heading"><div><h1>把喜歡的旅程，收藏起來。</h1><p class="lead">不再翻找散落在 Instagram 裡的 Reels。</p></div><button class="btn primary" data-view="add">＋ 新增收藏</button></div>
+      <div class="stats">
+        <div class="stat"><small>收藏總數</small><strong id="total">0</strong></div>
+        <div class="stat"><small>已標記地點</small><strong id="located">0</strong></div>
+        <div class="stat"><small>餐廳 / 美食</small><strong id="foodcount">0</strong></div>
+      </div>
+      <div class="section">
+        <div class="tools"><input id="search" class="input" type="search" placeholder="搜尋標題、城市、地點或備註…" aria-label="搜尋收藏"><div class="actions"><button class="btn small" id="export">↓ 備份 JSON</button><button class="btn small" id="import-button">↑ 匯入備份</button><input type="file" id="import-file" accept=".json,application/json" hidden></div></div>
+        <div id="filters" class="filters" aria-label="依分類篩選"></div>
+      </div>
+      <div id="cards" class="list" aria-live="polite"></div>
+      <div class="footer-note">提示：新增時可以貼上 Instagram Reel 連結；若沒有可讀取的影片資料，請自行補充店名或推薦內容。</div>
+    </div>
+    <div id="view-add" class="view">
+      <div class="eyebrow">SAVE YOUR NEXT DESTINATION</div><h1 id="form-title">新增 Reels 收藏</h1>
+      <p class="lead">先保存網址，再補上目的地與分類。下一次規劃行程就找得到。</p>
+      <div class="notice">目前沒有接通 LLM 或 Instagram 影片解析。分類建議只是依輸入文字做關鍵字比對，並非 AI 理解影片。</div>
+      <form id="entry-form" class="section">
+        <div class="form-grid">
+          <div class="field full"><label for="url">Instagram Reels 網址 <em>*</em></label><input id="url" class="input" type="url" required placeholder="https://www.instagram.com/reel/…"><div class="hint">接受 instagram.com 的 Reel、貼文或 TV 網址；不會擅自下載影片。</div></div>
+          <div class="field full"><label for="title">收藏標題 <em>*</em></label><input id="title" class="input" required maxlength="120" placeholder="例如：大阪難波必吃拉麵店"></div>
+          <div class="field"><label for="category">分類</label><select id="category"><option value="restaurant">美食 / 餐廳</option><option value="sight">景點</option><option value="shopping">購物 / 小物</option><option value="stay">住宿</option><option value="other">其他</option></select></div>
+          <div class="field"><label for="city">城市 / 地區</label><input id="city" class="input" maxlength="80" placeholder="例如：大阪、京都、東京"></div>
+          <div class="field full"><label for="place">店名或景點名稱</label><input id="place" class="input" maxlength="120" placeholder="例如：道頓堀某某拉麵"></div>
+          <div class="field full"><label for="notes">備註 / 推薦重點</label><textarea id="notes" placeholder="例如：影片推薦的餐點、地址、想買的商品…"></textarea></div>
+          <div class="field full"><div id="suggestion" class="suggestion"></div><button id="suggest" type="button" class="btn small">✧ 根據文字建議分類（非 AI）</button></div>
+        </div>
+        <div class="form-actions"><button class="btn primary" type="submit" id="save">儲存收藏</button><button class="btn" type="button" data-view="library">返回清單</button></div>
+      </form>
+    </div>
+    <div id="view-places" class="view">
+      <div class="eyebrow">PLACES TO EXPLORE</div><h1>地點總覽</h1>
+      <p class="lead">依城市整理想去的地方，點一下就能開啟 Google 地圖查詢。</p>
+      <div class="notice">此版提供地點清單與 Google 地圖搜尋連結，尚未提供站內互動地圖或路線規劃。</div>
+      <div id="places" class="section place-list"></div>
+    </div>
+  </main>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+(function(){
+  "use strict";
+  var KEY="tripshelf-v1", cats={restaurant:"美食 / 餐廳",sight:"景點",shopping:"購物 / 小物",stay:"住宿",other:"其他"};
+  var entries=[], activeFilter="all", editId=null;
+  var el=function(id){return document.getElementById(id);};
+  var esc=function(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});};
+  var uuid=function(){return (window.crypto&&crypto.randomUUID)?crypto.randomUUID():"id-"+Date.now()+"-"+Math.random().toString(36).slice(2);};
+  function toast(msg){var e=el("toast");e.textContent=msg;e.style.display="block";clearTimeout(toast.timer);toast.timer=setTimeout(function(){e.style.display="none";},3000);}
+  function read(){try{var data=JSON.parse(localStorage.getItem(KEY)||"[]");entries=Array.isArray(data)?data:[];}catch(err){entries=[];toast("讀取本機資料失敗，請先檢查瀏覽器儲存空間");}}
+  function store(){try{localStorage.setItem(KEY,JSON.stringify(entries));return true;}catch(err){toast("儲存失敗：瀏覽器空間不足或禁止儲存");return false;}}
+  function canonical(s){try{var u=new URL(s.trim());var host=u.hostname.toLowerCase();if(host!=="instagram.com" && host!=="www.instagram.com" && host!=="m.instagram.com")return null;var match=u.pathname.match(/^\/(reel|p|tv)\/([a-zA-Z0-9_-]+)/);if(!match)return null;return "https://www.instagram.com/"+match[1]+"/"+match[2]+"/";}catch(e){return null;}}
+  function mapLink(item){var q=[item.place,item.city].filter(Boolean).join(" ");return q?"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(q):null;}
+  function dateLabel(value){var d=new Date(value);return isNaN(d.getTime())?"":d.toLocaleDateString("zh-TW");}
+  function show(view){document.querySelectorAll(".view").forEach(function(x){x.classList.toggle("active",x.id==="view-"+view);});document.querySelectorAll("[data-view]").forEach(function(x){if(x.closest("nav"))x.classList.toggle("active",x.dataset.view===view);});if(view==="library")render();if(view==="places")renderPlaces();if(view==="add"&&!editId){el("form-title").textContent="新增 Reels 收藏";}window.scrollTo({top:0,behavior:"instant"});}
+  function resetForm(){el("entry-form").reset();editId=null;el("form-title").textContent="新增 Reels 收藏";el("save").textContent="儲存收藏";el("suggestion").style.display="none";}
+  function renderFilters(){var html='<button class="filter '+(activeFilter==="all"?"selected":"")+'" data-filter="all">全部</button>';Object.keys(cats).forEach(function(key){html+='<button class="filter '+(activeFilter===key?"selected":"")+'" data-filter="'+key+'">'+cats[key]+'</button>';});el("filters").innerHTML=html;}
+  function render(){
+    el("total").textContent=entries.length;
+    el("located").textContent=entries.filter(function(x){return !!(x.city||x.place);}).length;
+    el("foodcount").textContent=entries.filter(function(x){return x.category==="restaurant";}).length;
+    renderFilters();
+    var q=el("search").value.trim().toLowerCase();
+    var rows=entries.filter(function(x){return (activeFilter==="all"||x.category===activeFilter)&&[x.title,x.city,x.place,x.notes].some(function(v){return String(v||"").toLowerCase().includes(q);});}).sort(function(a,b){return new Date(b.createdAt)-new Date(a.createdAt);});
+    if(!rows.length){el("cards").innerHTML='<div class="empty" style="grid-column:1/-1"><div class="emoji">🧳</div><h3>'+(entries.length?"找不到符合條件的收藏":"旅程靈感，從第一支 Reels 開始")+'</h3><p>'+(entries.length?"換個關鍵字或分類試試。":"貼上喜歡的 Reels 網址，建立自己的日本旅遊清單。")+'</p><button class="btn primary" data-view="add">＋ 新增第一筆收藏</button></div>';return;}
+    el("cards").innerHTML=rows.map(function(x){
+      var loc=[x.city,x.place].filter(Boolean).join(" · ")||"尚未標記地點",map=mapLink(x);
+      return '<article class="item"><div class="item-top"><span class="tag">'+esc(cats[x.category]||cats.other)+'</span><span class="date">'+esc(dateLabel(x.createdAt))+'</span></div><h3>'+esc(x.title)+'</h3><div class="meta">⌖ '+esc(loc)+'</div><p class="notes">'+esc(x.notes||"尚未添加備註")+'</p><div class="item-actions"><a class="btn small" href="'+esc(x.url)+'" target="_blank" rel="noopener noreferrer">開啟 Reel ↗</a>'+(map?'<a class="btn small" href="'+esc(map)+'" target="_blank" rel="noopener noreferrer">地圖 ↗</a>':"")+'<button class="btn small" data-edit="'+esc(x.id)+'">編輯</button><button class="btn small danger" data-delete="'+esc(x.id)+'">刪除</button></div></article>';
+    }).join("");
+  }
+  function renderPlaces(){
+    var grouped={};
+    entries.filter(function(x){return x.place||x.city;}).forEach(function(x){var key=x.city||"未指定城市";(grouped[key]||(grouped[key]=[])).push(x);});
+    var keys=Object.keys(grouped).sort(function(a,b){return a.localeCompare(b,"zh-Hant");});
+    el("places").innerHTML=keys.length?keys.map(function(city){return '<div><h3 style="margin:5px 0 10px">'+esc(city)+' <small style="color:#87999d">('+grouped[city].length+')</small></h3>'+grouped[city].map(function(x){var link=mapLink(x);return '<div class="place-row"><div><strong>'+esc(x.place||x.title)+'</strong><br><small>'+esc(cats[x.category]||"其他")+' · '+esc(x.title)+'</small></div>'+(link?'<a class="btn small" target="_blank" rel="noopener noreferrer" href="'+esc(link)+'">Google 地圖 ↗</a>':"")+'</div>';}).join("")+'</div>';}).join(""):'<div class="empty"><div class="emoji">📍</div><h3>還沒有標記地點</h3><p>新增收藏時填入城市或店名，就會出現在這裡。</p><button class="btn primary" data-view="add">＋ 新增收藏</button></div>';
+  }
+  document.addEventListener("click",function(e){
+    var nav=e.target.closest("[data-view]");if(nav){e.preventDefault();if(nav.dataset.view==="add"&&!editId)resetForm();if(nav.dataset.view!=="add")resetForm();show(nav.dataset.view);return;}
+    var f=e.target.closest("[data-filter]");if(f){activeFilter=f.dataset.filter;render();return;}
+    var edit=e.target.closest("[data-edit]");if(edit){var item=entries.find(function(x){return x.id===edit.dataset.edit;});if(!item)return;editId=item.id;["url","title","category","city","place","notes"].forEach(function(k){el(k).value=item[k]||"";});el("form-title").textContent="編輯收藏";el("save").textContent="儲存修改";show("add");return;}
+    var del=e.target.closest("[data-delete]");if(del){var item2=entries.find(function(x){return x.id===del.dataset.delete;});if(item2&&confirm("確定刪除「"+item2.title+"」？")){var old=entries;entries=entries.filter(function(x){return x.id!==del.dataset.delete;});if(!store())entries=old;render();}}
+  });
+  el("entry-form").addEventListener("submit",function(e){
+    e.preventDefault();var url=canonical(el("url").value);if(!url){toast("請輸入有效的 Instagram Reel 或貼文網址");el("url").focus();return;}
+    var other=entries.find(function(x){return x.url===url&&x.id!==editId;});if(other){toast("這支 Reels 已收藏過了");return;}
+    var title=el("title").value.trim();if(!title){toast("請填寫收藏標題");return;}
+    var now=new Date().toISOString(),old=entries.slice();
+    var item={id:editId||uuid(),url:url,title:title,category:el("category").value,city:el("city").value.trim(),place:el("place").value.trim(),notes:el("notes").value.trim(),createdAt:now,updatedAt:now};
+    if(editId){var i=entries.findIndex(function(x){return x.id===editId;});if(i===-1)return;item.createdAt=entries[i].createdAt;entries[i]=item;}else entries.push(item);
+    if(!store()){entries=old;return;}resetForm();activeFilter="all";el("search").value="";show("library");toast("收藏已儲存在這台裝置");
+  });
+  el("suggest").addEventListener("click",function(){
+    var t=(el("title").value+" "+el("notes").value+" "+el("place").value).toLowerCase();
+    var tests=[["restaurant",/拉麵|壽司|餐廳|美食|居酒屋|咖啡|甜點|燒肉|吃|料理|restaurant|cafe|food|ramen/],["stay",/飯店|旅館|住宿|民宿|酒店|hotel|hostel|stay/],["shopping",/藥妝|購物|伴手禮|小物|買|商店|選物|shop|shopping|souvenir/],["sight",/神社|寺廟|公園|風景|景點|展望|博物館|遊樂|觀光|sight|temple|park/]];
+    var match=tests.find(function(a){return a[1].test(t);});
+    var type=match?match[0]:"other";el("category").value=type;
+    el("suggestion").textContent=match?"依照你填寫的文字，建議分類為「"+cats[type]+"」。請自行確認。":"沒有找到明確關鍵字，先標記為「其他」，可手動修改。";
+    el("suggestion").style.display="block";
+  });
+  el("search").addEventListener("input",render);
+  el("export").addEventListener("click",function(){
+    var blob=new Blob([JSON.stringify({app:"TripShelf",version:1,exportedAt:new Date().toISOString(),entries:entries},null,2)],{type:"application/json"});
+    var url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="TripShelf-backup-"+new Date().toISOString().slice(0,10)+".json";document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url);},1500);
+  });
+  el("import-button").addEventListener("click",function(){el("import-file").click();});
+  el("import-file").addEventListener("change",async function(e){
+    var file=e.target.files[0];if(!file)return;if(file.size>2000000){toast("備份檔太大，請使用小於 2MB 的 JSON");this.value="";return;}
+    try{var data=JSON.parse(await file.text()),arr=Array.isArray(data)?data:data.entries;if(!Array.isArray(arr))throw Error("資料格式不正確");
+      var valid=arr.slice(0,3000).map(function(x){if(!x||typeof x!=="object")return null;var url=canonical(String(x.url||""));if(!url||typeof x.title!=="string")return null;return {id:uuid(),url:url,title:x.title.slice(0,120),category:cats[x.category]?x.category:"other",city:String(x.city||"").slice(0,80),place:String(x.place||"").slice(0,120),notes:String(x.notes||"").slice(0,3000),createdAt:x.createdAt||new Date().toISOString(),updatedAt:x.updatedAt||new Date().toISOString()};}).filter(Boolean);
+      var existing=new Set(entries.map(function(x){return x.url;})),adds=valid.filter(function(x){if(existing.has(x.url))return false;existing.add(x.url);return true;});
+      if(!adds.length){toast("沒有可新增的有效收藏");return;}if(!confirm("要匯入 "+adds.length+" 筆收藏嗎？原有資料會保留。"))return;
+      var old=entries;entries=entries.concat(adds);if(!store())entries=old;render();toast("已匯入 "+adds.length+" 筆收藏");
+    }catch(err){toast("匯入失敗：請選擇有效的備份 JSON");}finally{this.value="";}
+  });
+  read();render();renderPlaces();
+})();
+</script>
+</body>
+</html>
