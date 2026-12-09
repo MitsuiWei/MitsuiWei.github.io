@@ -1,4 +1,4 @@
-/* Retire only the legacy TOEIC offline application. No fetch handler. */
+/* Retire the legacy TOEIC offline application and its republished v27 cache. */
 'use strict';
 var OLD_PATH = '/toeic-cards/';
 var REPAIR_PATH = '/toeic-cache-reset/';
